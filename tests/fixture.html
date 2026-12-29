@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda fictícia — conferência do contador</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f7; color: #223244; font: 14px Arial, sans-serif; }
+    .test-banner { background: #e7eef8; padding: 9px 18px; color: #24426c; font-size: 12px; }
+    .workspace { padding: 18px; max-width: 1450px; margin: auto; }
+    .filters { background: #fff; border: 1px solid #cdd5df; border-top: 3px solid #3890b8; padding: 14px; margin-bottom: 16px; }
+    .filters strong { display: block; margin-bottom: 12px; }
+    .field { display: inline-block; margin-right: 24px; font-size: 12px; }
+    .field label { display: block; font-weight: bold; margin-bottom: 5px; }
+    .field select { font: inherit; padding: 5px 8px; border: 1px solid #cbd5df; border-radius: 3px; background: #f9fafb; }
+    .agenda-layout { display: grid; grid-template-columns: minmax(430px, 620px) minmax(320px, 1fr); gap: 14px; align-items: start; }
+    .calendar-column { min-width: 0; }
+    .calendar-panel { background: #fff; border: 1px solid #c6ced5; box-shadow: 0 1px 2px #0002; }
+    .calendar-header { border-top: 3px solid #3890b8; display: flex; align-items: center; justify-content: space-between; padding: 10px 11px; }
+    .calendar-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .calendar-nav button { border: 1px solid #c8d5e6; border-radius: 3px; color: #348aca; background: #fff; min-width: 24px; height: 24px; cursor: pointer; }
+    .wk-calendar-table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+    .wk-calendar-table th { background: #3b92b8; color: #fff; font-size: 11px; height: 25px; }
+    .day-cell { position: relative; border: 1px solid #dce0e4; height: 63px; vertical-align: top; padding: 10px 5px; }
+    .day-number { display: block; text-align: right; color: #76828c; font-size: 12px; margin: -7px -2px 4px 0; }
+    .outside-month .day-number { color: #d4d7db; }
+    .day-content { display: flex; flex-wrap: wrap; gap: 3px; align-items: start; }
+    .label { display: inline; border-radius: 2px; padding: 2px 5px; color: #fff; font-size: 10px; font-weight: bold; line-height: 1; }
+    .label-default { background: #777; }
+    .calendar-legend { background: #fff; padding: 14px 9px; margin-top: 10px; border: 1px solid #c6ced5; box-shadow: 0 1px 2px #0001; }
+    .calendar-legend .label { font-size: 10px; }
+    .side-panel { background: #fff; border: 1px solid #c6ced5; border-top: 3px solid #3890b8; padding: 13px; }
+    .side-panel h2 { margin: 0 0 18px; font-size: 16px; }
+    .slots { border-collapse: collapse; width: 100%; font-size: 12px; }
+    .slots th, .slots td { border: 1px solid #dde2e9; padding: 9px; text-align: left; }
+    .slots .label { background: #3285c7; }
+    .extra-calendar { margin-top: 22px; max-width: 620px; }
+    @media (max-width: 800px) { .agenda-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="test-banner">DEMONSTRAÇÃO LOCAL · Dados fictícios · Sem conexão com o Vivver</div>
+  <main class="workspace">
+    <section class="filters">
+      <strong>Agenda de serviço — ambiente de teste</strong>
+      <div class="field"><label for="service">Serviço</label><select id="service"><option>SERVIÇO DEMONSTRATIVO</option><option>OUTRO SERVIÇO</option></select></div>
+      <div class="field"><label for="professional">Profissional</label><select id="professional"><option>PROFISSIONAL DE EXEMPLO</option><option>OUTRO PROFISSIONAL</option></select></div>
+    </section>
+    <div class="agenda-layout">
+      <div id="agenda-a" class="calendar-column"></div>
+      <aside class="side-panel"><h2>Horários — fora da contagem mensal</h2><table class="slots"><thead><tr><th>Índice</th><th>Início</th><th>Qde. vaga</th><th>Qde. utilizada</th></tr></thead><tbody id="slot-rows"></tbody></table></aside>
+    </div>
+    <div id="other-calendars"></div>
+  </main>
+  <script>
+    (() => {
+      const COLORS = { blocked: '#555454', available: '#5cb85c', used: '#f0ad4e', holiday: '#d9534f' };
+      const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+      const BASE = { 3:[10,8],4:[8,10],5:[10,8],9:[8,10],10:[8,10],11:[9,9],12:[8,10],16:[10,8],17:[18,0],18:[9,9],19:[9,9],23:[10,8],24:[9,9],25:[10,8],26:[9,9],30:[18,0] };
+      const HOLIDAYS = [2,15,20];
+      const pad = n => String(n).padStart(2, '0');
+      const dateString = (y,m,d) => `${pad(d)}/${pad(m)}/${y}`;
+      function label(kind, value, date, tooltip = '') {
+        const element = document.createElement('span');
+        element.className = ' label label-default';
+        element.setAttribute('color', COLORS[kind] || '#abcdef');
+        element.style.backgroundColor = COLORS[kind] || '#abcdef';
+        element.textContent = String(value);
+        element.dataset.date = date;
+        element.dataset.kind = kind;
+        if (tooltip) {
+          element.dataset.content = tooltip;
+          element.dataset.toggle = 'popover';
+          element.dataset.title = kind === 'blocked' ? 'Bloqueados' : 'Feriados';
+          element.dataset.html = 'true';
+        }
+        return element;
+      }
+      function makeTable(year, month, records = BASE, holidays = HOLIDAYS) {
+        const table = document.createElement('table');
+        table.className = 'wk-calendar-table table';
+        table.innerHTML = '<thead><tr>' + ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(d=>`<th>${d}</th>`).join('') + '</tr></thead><tbody></tbody>';
+        const first = new Date(Date.UTC(year,month-1,1));
+        const days = new Date(Date.UTC(year,month,0)).getUTCDate();
+        const count = Math.ceil((first.getUTCDay()+days)/7)*7;
+        const body = table.tBodies[0];
+        for(let i=0;i<count;i++) {
+          if (i%7 === 0) body.append(document.createElement('tr'));
+          const dt = new Date(Date.UTC(year, month-1, i-first.getUTCDay()+1));
+          const y = dt.getUTCFullYear(), m=dt.getUTCMonth()+1, d=dt.getUTCDate();
+          const cell = document.createElement('td');
+          body.lastElementChild.append(cell);
+          cell.className = 'day-cell' + (m !== month ? ' outside-month' : '');
+          Object.assign(cell.dataset, {day:String(d),month:String(m),year:String(y),date:dateString(y,m,d)});
+          const number = document.createElement('span'); number.className='day-number'; number.textContent=d; cell.append(number);
+          const content = document.createElement('div'); content.className='day-content'; cell.append(content);
+          if (m===month && records[d]) {
+            content.append(label('available',records[d][0],cell.dataset.date));
+            content.append(label('used',records[d][1],cell.dataset.date));
+          }
+          if(m===month && holidays.includes(d)) content.append(label('holiday',1,cell.dataset.date,'Feriado demonstrativo'));
+        }
+        return table;
+      }
+      function makeLegend() {
+        const legend = document.createElement('div');
+        legend.className = 'calendar-legend';
+        for (const [kind,title] of Object.entries({blocked:'Bloqueada',available:'Disponível',used:'Utilizada',holiday:'Feriado'})) {
+          const span=label(kind,title,'');
+          span.removeAttribute('data-date');
+          legend.append(span,document.createTextNode(' '));
+        }
+        return legend;
+      }
+      function mount(container, year=2026, month=11, records=BASE, holidays=HOLIDAYS) {
+        const panel=document.createElement('section'); panel.className='calendar-panel';
+        const header=document.createElement('div'); header.className='calendar-header';
+        header.innerHTML=`<h2 class="calendar-title month-title">${MONTHS[month-1]} ${year}</h2><nav class="calendar-nav"><button type="button" data-calendar-nav="previous" title="Mês anterior">‹</button> <button type="button" data-calendar-nav="today">Hoje</button> <button type="button" data-calendar-nav="next" title="Próximo mês">›</button></nav>`;
+        panel.append(header,makeTable(year,month,records,holidays));
+        container.replaceChildren(panel,makeLegend());
+        header.querySelector('[data-calendar-nav="next"]').addEventListener('click',()=>{
+          panel.setAttribute('aria-busy','true');
+          panel.querySelector('table').setAttribute('aria-busy','true');
+          window.setTimeout(()=>{
+            const next=month===12?{year:year+1,month:1}:{year,month:month+1};
+            mount(container,next.year,next.month,{1:[5,7]},[]);
+          },700);
+        });
+      }
+      function getContainer(id='agenda-a') {return document.getElementById(id);}
+      function cell(day, id='agenda-a', month=11) {return getContainer(id).querySelector(`td.day-cell[data-month="${month}"][data-day="${day}"]`);}
+      window.fixture={
+        colors:COLORS,
+        reset(){document.getElementById('other-calendars').replaceChildren();mount(getContainer());},
+        addBadge(day,kind,value,id='agenda-a',month=11,tooltip='') {const c=cell(day,id,month);c.querySelector('.day-content').append(label(kind,value,c.dataset.date,tooltip));},
+        setBadge(day,kind,value,id='agenda-a',month=11){cell(day,id,month).querySelector(`[data-kind="${kind}"]`).textContent=String(value);},
+        addBlocked(value=1){this.addBadge(6,'blocked',value,'agenda-a',11,`<b>Hora:</b> 17:30 - 18:00, <b>Qde:</b> ${value}, <b>Motivo:</b> Pausa fictícia`);},
+        addHoliday(value=1){this.addBadge(7,'holiday',value,'agenda-a',11,'Dia fictício de teste');},
+        addOutsideMonth(){this.addBadge(1,'available',999,'agenda-a',12);this.addBadge(1,'used',999,'agenda-a',12);},
+        duplicateDay(day=3){const c=cell(day);c.parentElement.append(c.cloneNode(true));},
+        setMonth(month=12,year=2026,records={1:[5,7]},holidays=[]){mount(getContainer(),year,month,records,holidays);},
+        clear(){getContainer().querySelectorAll('.day-content').forEach(c=>c.replaceChildren());},
+        second(hidden=false){const c=document.createElement('section');c.id=hidden?'agenda-hidden':'agenda-b';c.className='calendar-column extra-calendar';if(hidden)c.style.display='none';document.getElementById('other-calendars').append(c);mount(c,2026,11,{3:[5,7]},[]);return c.id;},
+        removeHeader(){getContainer().querySelector('.calendar-header').remove();},
+        replaceCalendar(){const old=getContainer().querySelector('table.wk-calendar-table');old.replaceWith(makeTable(2026,11,{3:[4,6]},[]));},
+        markBusy(value=true){getContainer().querySelector('table.wk-calendar-table').setAttribute('aria-busy',String(value));},
+        currentCell:cell
+      };
+      document.getElementById('slot-rows').innerHTML=Array.from({length:9},(_,i)=>`<tr><td><span class="label label-default">${i+1}</span></td><td>${8+Math.floor(i/2)}:${i%2?'30':'00'}</td><td>2</td><td>${i%3}</td></tr>`).join('');
+      window.fixture.reset();
+    })();
+  </script>
+</body>
+</html>

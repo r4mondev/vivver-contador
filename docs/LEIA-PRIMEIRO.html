@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Como instalar — Vivver · Contador de agendas</title>
+  <style>
+    :root{--ink:#172c3c;--muted:#536574;--line:#dbe3e8;--blue:#1166a0;--pale:#edf5fa;--green:#5cb85c;--orange:#f0ad4e;--black:#555454;--red:#d9534f}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f2f5f7;color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}a{color:#075c94;text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid #e7a328;outline-offset:4px}header,main,footer{max-width:1000px;margin:auto}header{padding:48px 40px 28px}main{padding:0 40px 40px}footer{padding:0 40px 44px;color:var(--muted);font-size:.85rem}.eyebrow{margin:0 0 12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#41677f;font-size:.76rem}h1{font-size:clamp(2rem,4vw,2.85rem);line-height:1.15;letter-spacing:-.035em;margin:0 0 18px;max-width:720px}h2{font-size:1.45rem;line-height:1.3;margin:0 0 15px;letter-spacing:-.015em}h3{font-size:1.05rem;line-height:1.4;margin:0 0 8px}p{margin:0 0 14px}.lede{max-width:760px;font-size:1.08rem;color:var(--muted)}.version{display:inline-block;border:1px solid #bad3e3;background:#fff;border-radius:999px;font-size:.75rem;font-weight:700;padding:3px 10px;vertical-align:middle;margin-left:8px;letter-spacing:0;text-transform:none}nav{display:flex;gap:12px 22px;flex-wrap:wrap;padding-top:12px;font-size:.92rem}section{margin:0 0 24px;padding:30px;background:#fff;border:1px solid var(--line);border-radius:14px;scroll-margin-top:18px}.formula{background:#103f5c;color:#fff;border:0}.formula h2{font-size:1.15rem;color:#c9e5f4}.equation{font-size:clamp(1.35rem,3.2vw,1.9rem);font-weight:750;line-height:1.3;letter-spacing:-.02em;margin-bottom:12px}.formula p:last-child{color:#d7e7f1;margin-bottom:0}.preview-label{font-size:.82rem;color:var(--muted);margin-top:22px}.counters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}.counter{border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:8px;padding:12px 10px;background:#fff;min-width:0}.counter strong{display:block;font-size:1.8rem;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums}.counter span{font-size:.77rem;font-weight:650;display:block}.counter.total{background:#edf5fb;border-color:#c3d8e6;border-top-color:#1166a0}.small{font-size:.88rem;color:var(--muted)}.steps{list-style:none;padding:0;margin:20px 0 0;counter-reset:step}.steps>li{counter-increment:step;display:grid;grid-template-columns:34px 1fr;gap:15px;padding:18px 0;border-top:1px solid #e7edf1}.steps>li:before{content:counter(step);height:32px;display:grid;place-items:center;background:var(--pale);color:#105780;border-radius:50%;font-weight:750;line-height:1}.steps p:last-child{margin-bottom:0}code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.9em;background:#edf2f5;color:#173e58;border:1px solid #dee7ed;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}.address{display:block;padding:12px 14px;margin:9px 0;font-size:1rem;user-select:all}.folder{padding:10px 14px;border-left:3px solid var(--blue);background:var(--pale);font-weight:650;margin:9px 0}.note{padding:16px 18px;background:#f2f7fa;border-left:4px solid #6a98b4;border-radius:0 7px 7px 0;margin-top:18px}.note p:last-child{margin:0}.check{padding-left:23px;margin:12px 0}.check li{padding:4px 0}.two-columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.two-columns>div{min-width:0}.status-list{display:grid;gap:12px}.status{padding:13px 16px;border:1px solid var(--line);border-radius:8px}.status strong{display:block;margin-bottom:3px}.status p{margin:0;font-size:.92rem}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:13px 12px;border-bottom:1px solid var(--line)}th{background:#f2f6f9;font-size:.83rem}td:first-child{width:31%;font-weight:650}tr:last-child td{border-bottom:0}.source-list{font-size:.86rem;padding-left:22px}.source-list li{padding:3px 0}.pill{font-size:.76rem;padding:3px 9px;border-radius:5px;display:inline-block;background:#e9f2f8;color:#285c7c;font-weight:650}.no-bottom{margin-bottom:0}.source-ref{font-size:.82rem}.print-break{break-before:auto}
+    @media(max-width:700px){header{padding:32px 20px 24px}main{padding:0 14px 28px}footer{padding:0 20px 28px}section{padding:23px 20px;border-radius:10px}.two-columns{grid-template-columns:1fr;gap:18px}.counters{grid-template-columns:repeat(2,minmax(0,1fr))}.counter.total{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.counter.total strong{margin:0}.steps>li{grid-template-columns:28px 1fr;gap:11px}.steps>li:before{height:28px}th,td{padding:11px 8px}td:first-child{width:36%}}
+    @media print{@page{size:A4;margin:16mm}html{scroll-behavior:auto}body{background:#fff;font-size:10.5pt;line-height:1.45}header,main,footer{max-width:none;padding:0}header{margin-bottom:20px}h1{font-size:25pt}h2{font-size:16pt}h3{font-size:11.5pt}section{border:0;border-radius:0;padding:0;margin:0 0 22px}nav{display:none}.formula{background:#fff;color:#172c3c;border:1px solid #7b94a5;padding:16px}.formula h2,.formula p:last-child{color:#172c3c}.equation{font-size:17pt}.counter{break-inside:avoid}.steps>li{break-inside:avoid;padding:12px 0}.status,.note,tr{break-inside:avoid}.two-columns{display:block}.two-columns>div{margin-bottom:18px}a{color:#172c3c}.source-list a{overflow-wrap:anywhere}.print-break{break-before:page}.counters{grid-template-columns:repeat(5,minmax(0,1fr))}.counter.total{display:block;grid-column:auto}.counter strong{font-size:20pt}.counter span{font-size:8pt}.counter.total strong{margin-top:6px}footer{font-size:8pt;border-top:1px solid #ccc;padding-top:10px}}
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Guia de instalação · Windows <span class="version">Versão 1.0.0</span></p>
+    <h1>Vivver · Contador de agendas</h1>
+    <p class="lede">Abra a agenda e veja a soma das quantidades perto da legenda. Este guia mostra como instalar a extensão no Chrome e conferir o primeiro resultado. A instalação usa a pasta pronta: você não precisa programar.</p>
+    <nav aria-label="Neste guia">
+      <a href="#instalar">Instalar no Chrome</a>
+      <a href="#conferir">Conferir a primeira agenda</a>
+      <a href="#ajuda">Resolver dificuldades</a>
+      <a href="#edge">Usar no Edge</a>
+    </nav>
+  </header>
+  <main>
+    <section class="formula" aria-labelledby="regra-titulo">
+      <h2 id="regra-titulo">Como o total é calculado</h2>
+      <div class="equation">Total geral = Disponíveis + Utilizadas</div>
+      <p>Bloqueadas e feriados têm contadores próprios. <strong>Preto e vermelho ficam fora do total geral.</strong></p>
+    </section>
+
+    <section id="instalar" aria-labelledby="instalar-titulo">
+      <h2 id="instalar-titulo">1. Instale no Chrome</h2>
+      <p>Use o <a href="https://github.com/r4mondev/vivver-contador/archive/refs/heads/main.zip">ZIP do GitHub</a> ou o pacote de instalação <strong>vivver-contador-1.0.0.zip</strong>. As etapas do navegador seguem a documentação oficial do Chrome.<a class="source-ref" href="#fonte-chrome" aria-label="Ver fonte oficial do Chrome"> [1]</a></p>
+      <ol class="steps">
+        <li><div><h3>Extraia o arquivo ZIP</h3><p>No Explorador de Arquivos do Windows, clique com o botão direito no ZIP e escolha <strong>Extrair Tudo…</strong>. Guarde a pasta extraída em um lugar permanente, como Documentos.</p></div></li>
+        <li><div><h3>Abra a página de extensões</h3><p>No Chrome, digite este endereço na barra de endereços e pressione Enter:</p><code class="address">chrome://extensions</code><p class="small">Digite na barra do navegador, na parte de cima da janela.</p></div></li>
+        <li><div><h3>Ative o Modo do desenvolvedor</h3><p>Na página de extensões, ligue a opção <strong>Modo do desenvolvedor</strong> (<span lang="en">Developer mode</span>).</p></div></li>
+        <li><div><h3>Escolha a pasta da extensão</h3><p>Clique em <strong>Carregar sem compactação</strong> (<span lang="en">Load unpacked</span>). No ZIP do GitHub, escolha <strong>src</strong>. No pacote de instalação, escolha <strong>extensao</strong>.</p><div class="folder">GitHub → vivver-contador-main → src<br>Pacote de instalação → Vivver-Contador → extensao</div><p>Confirme que a pasta contém <code>manifest.json</code> e clique em <strong>Selecionar pasta</strong>.</p></div></li>
+        <li><div><h3>Confirme que a extensão está ligada</h3><p>A extensão <strong>Vivver — Contador de agendas</strong> deve aparecer na lista. Deixe o botão de ativação ligado e mantenha a pasta selecionada no local escolhido.</p></div></li>
+        <li><div><h3>Abra a agenda no Vivver</h3><p>Acesse o <a href="https://www.contagem-mg.vivver.com/desktop" target="_blank" rel="noopener noreferrer">Vivver de Contagem</a> com seu login habitual. Se ele já estiver aberto, pressione <strong>F5</strong> uma vez. Abra a agenda e aguarde o calendário terminar de carregar.</p></div></li>
+      </ol>
+      <div class="note"><p><strong>Computador de trabalho:</strong> se o Modo do desenvolvedor ou a instalação de extensões estiverem bloqueados pela organização, peça à equipe de TI a liberação ou instalação deste pacote. A disponibilidade depende das políticas do navegador.<a class="source-ref" href="#fonte-politicas" aria-label="Ver fonte oficial sobre políticas de extensões"> [3]</a></p></div>
+    </section>
+
+    <section id="conferir" class="print-break" aria-labelledby="conferir-titulo">
+      <h2 id="conferir-titulo">2. Confira a primeira agenda</h2>
+      <p>O painel aparece junto à legenda. Se a legenda não puder ser localizada, o resumo fica abaixo do calendário. Ele usa as quantidades do mês exibido e é atualizado quando a agenda ou o mês muda.</p>
+      <p class="preview-label"><strong>Exemplo de conferência:</strong> a agenda de demonstração usa dados fictícios.</p>
+      <div class="counters" aria-label="Exemplo: zero bloqueadas, 163 disponíveis, 125 utilizadas, 3 feriados e total geral 288">
+        <div class="counter" style="--accent:#555454"><span>Bloqueadas</span><strong>0</strong></div>
+        <div class="counter" style="--accent:#5cb85c"><span>Disponíveis</span><strong>163</strong></div>
+        <div class="counter" style="--accent:#f0ad4e"><span>Utilizadas</span><strong>125</strong></div>
+        <div class="counter" style="--accent:#d9534f"><span>Feriados</span><strong>3</strong></div>
+        <div class="counter total" style="--accent:#1166a0"><span>Total geral</span><strong>288</strong></div>
+      </div>
+      <p class="small">Neste exemplo, 163 + 125 = 288. O número 3 dos feriados não entra no total. Um bloqueio que apareça em outra agenda também fica somente no contador de bloqueadas.</p>
+      <ol class="check">
+        <li>Escolha uma agenda pequena e some as etiquetas verdes e laranjas para conferir o painel.</li>
+        <li>Confira os contadores preto e vermelho separadamente, quando essas cores aparecerem.</li>
+        <li>Troque de agenda e de mês e verifique se o resumo acompanha a mudança.</li>
+      </ol>
+      <div class="note"><p><strong>Primeira conferência</strong> · Confira a posição do painel e os valores na sua agenda antes de usar o resumo em um relatório. Os testes usam uma agenda fictícia. O painel soma os dados exibidos no calendário e não consulta o banco de dados do sistema.</p></div>
+    </section>
+
+    <section aria-labelledby="rotina-titulo">
+      <h2 id="rotina-titulo">3. No dia a dia</h2>
+      <p>Depois da instalação e da primeira conferência, abra a agenda normalmente. A soma é automática: uma etiqueta com “18” acrescenta 18 ao respectivo contador.</p>
+      <p>Se o calendário já terminou de carregar e o painel pedir uma nova conferência, clique em <strong>Recontar</strong>. O botão relê as quantidades que já aparecem na agenda e refaz o resumo.</p>
+      <div class="status-list">
+        <div class="status"><strong>Dados exibidos no calendário</strong><p>O painel apresenta a soma das etiquetas que conseguiu ler para o período mostrado. Bloqueadas e feriados permanecem separados do total geral.</p></div>
+        <div class="status"><strong>Atualização em andamento</strong><p>Ao mudar a agenda ou o período, aguarde os novos números. Se o calendário terminou de carregar e o painel continuar aguardando a leitura, clique em <strong>Recontar</strong>.</p></div>
+        <div class="status"><strong>Dificuldade na leitura</strong><p>Uma cor, quantidade ou estrutura inesperada pode impedir a contagem. Nesse caso, anote a mensagem do painel sem incluir dados pessoais. Use uma contagem conferida enquanto o problema estiver sendo corrigido.</p></div>
+      </div>
+      <p class="small" style="margin-top:18px">A extensão faz o cálculo no próprio navegador. Ela não solicita credenciais, não mantém histórico de agendas, não envia as quantidades para outro servidor e não altera os registros do Vivver. O sistema continua usando sua conexão e seu acesso habituais.</p>
+    </section>
+
+    <section id="ajuda" aria-labelledby="ajuda-titulo">
+      <h2 id="ajuda-titulo">Se algo não aparecer como esperado</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">O que aconteceu</th><th scope="col">O que fazer</th></tr></thead>
+        <tbody>
+          <tr><td>Não encontro “Carregar sem compactação”.</td><td>Confira se o Modo do desenvolvedor está ligado. Se a opção estiver indisponível por política da organização, fale com a TI.</td></tr>
+          <tr><td>Erro ao escolher a pasta.</td><td>Abra a pasta extraída no Explorador de Arquivos e localize <code>manifest.json</code>. A pasta que contém esse arquivo é a que deve ser selecionada.</td></tr>
+          <tr><td>A extensão foi instalada, mas o painel não apareceu.</td><td>Confira se ela está ligada, abra <code>https://www.contagem-mg.vivver.com/desktop</code>, pressione F5 e abra uma agenda com o calendário visível.</td></tr>
+          <tr><td>O painel continua atualizando ou mostra erro.</td><td>Aguarde o calendário terminar de carregar e clique em <strong>Recontar</strong>. Se persistir, atualize a página. Se a dificuldade persistir, informe a mensagem do painel e use um exemplo fictício.</td></tr>
+          <tr><td>O resultado é diferente da minha soma.</td><td>Confira se o período e a agenda são os mesmos e se o seu total usa somente verde + laranja. Envie um exemplo com as quantidades conferidas para investigarmos a diferença.</td></tr>
+          <tr><td>Quero desativar ou remover.</td><td>Abra <code>chrome://extensions</code>, encontre a extensão e desligue a chave. Para desinstalar, use <strong>Remover</strong>.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="edge" aria-labelledby="edge-titulo">
+      <h2 id="edge-titulo">Usar no Microsoft Edge</h2>
+      <p>O mesmo pacote pode ser carregado no Edge. Abra <code>edge://extensions</code>, ative <strong>Modo do desenvolvedor</strong> e escolha <strong>Carregar descompactado</strong> ou <span lang="en">Load unpacked</span>. Selecione <strong>src</strong> no ZIP do GitHub ou <strong>extensao</strong> no pacote de instalação. Confira se a pasta contém <code>manifest.json</code> e atualize a aba do Vivver.<a class="source-ref" href="#fonte-edge" aria-label="Ver fonte oficial do Edge"> [2]</a></p>
+      <p class="no-bottom">As políticas do computador também se aplicam ao Edge. Se houver bloqueio, a equipe de TI precisa orientar ou fazer a instalação.</p>
+    </section>
+
+    <section aria-labelledby="fontes-titulo">
+      <h2 id="fontes-titulo">Referências oficiais de instalação</h2>
+      <p class="small">Este guia funciona offline. Os links abaixo abrem a documentação dos navegadores e exigem internet.</p>
+      <ol class="source-list">
+        <li id="fonte-chrome"><a href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked" target="_blank" rel="noopener noreferrer">Chrome for Developers — carregar uma extensão sem compactação</a>.</li>
+        <li id="fonte-edge"><a href="https://learn.microsoft.com/pt-br/microsoft-edge/extensions/getting-started/extension-sideloading" target="_blank" rel="noopener noreferrer">Microsoft Learn — instalar uma extensão localmente no Edge</a>.</li>
+        <li id="fonte-politicas"><a href="https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/extensiondevelopermodesettings" target="_blank" rel="noopener noreferrer">Microsoft Learn — disponibilidade do modo de desenvolvedor por política</a>.</li>
+      </ol>
+    </section>
+  </main>
+  <footer>
+    <p class="no-bottom"><strong>Vivver · Contador de agendas — 1.0.0</strong><br>Ferramenta complementar preparada para o endereço de Contagem. O pacote contém a extensão, este guia e os arquivos de desenvolvimento. Para instalar, use a pasta que contém <strong>manifest.json</strong>.</p>
+  </footer>
+</body>
+</html>

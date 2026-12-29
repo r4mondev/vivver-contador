@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Vivver — Contador de agendas",
+  "short_name": "Cont. Vivver",
+  "version": "1.0.0",
+  "description": "Soma as quantidades do calendário do Vivver de Contagem. Total geral = disponíveis + utilizadas; bloqueadas e feriados separados.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.contagem-mg.vivver.com/*"],
+      "js": ["contador-core.js", "contador.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

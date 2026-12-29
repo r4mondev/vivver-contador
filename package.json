@@ -1,0 +1,14 @@
+{
+  "devDependencies": {
+    "happy-dom": "21.0.4"
+  },
+  "name": "vivver-contador",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contador local para agenda de serviço do Vivver de Contagem",
+  "scripts": {
+    "test": "node --test tests/core.test.cjs && node tests/dom_test.mjs",
+    "test:core": "node --test tests/core.test.cjs",
+    "test:dom": "node tests/dom_test.mjs"
+  }
+}
