@@ -1,0 +1,13 @@
+# Dependências e resultados locais
+node_modules/
+build/
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+
+# Configurações locais
+.env
+.env.*
+.DS_Store
+Thumbs.db
