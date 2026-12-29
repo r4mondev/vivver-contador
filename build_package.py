@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Package only the distributable extension, guide and reproducible source.
-
-This script never includes node_modules, user screenshots, credentials, browser
-profiles, transfer helpers or other workspace files.
-"""
+"""Gera o ZIP da extensão para o GitHub e o pacote completo de desenvolvimento."""
 from pathlib import Path
 import hashlib
 import json
@@ -15,6 +11,29 @@ ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
 DIST = BUILD / "Vivver-Contador"
 ARCHIVE = ROOT.parent / "vivver-contador-1.0.0.zip"
+
+def package_extension(manifest):
+    """Coloca o manifesto na raiz e inclui somente os scripts e ícones declarados."""
+    files = {"manifest.json", *manifest["icons"].values()}
+    for script in manifest["content_scripts"]:
+        files.update(script["js"])
+    source = ROOT / "src"
+    archive = BUILD / f"vivver-contador-extensao-{manifest['version']}.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        for name in sorted(files):
+            relative = Path(name)
+            path = source / relative
+            if (relative.is_absolute() or ".." in relative.parts or "\\" in name
+                    or source.resolve() not in path.resolve().parents):
+                raise SystemExit("Caminho inválido no manifesto.")
+            entry = zipfile.ZipInfo(name)
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            z.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    with zipfile.ZipFile(archive) as z:
+        if z.testzip() or set(z.namelist()) != files:
+            raise SystemExit("Falha na verificação do ZIP da extensão.")
+    return archive
 
 def main():
     dom = json.loads((BUILD / "dom-test-results.json").read_text(encoding="utf-8"))
@@ -33,6 +52,7 @@ def main():
     for field in ("permissions", "host_permissions", "optional_permissions", "externally_connectable", "web_accessible_resources"):
         if field in manifest:
             raise SystemExit("Permissão adicional exige revisão.")
+    extension = package_extension(manifest)
     if DIST.exists():
         shutil.rmtree(DIST)  # Only this disposable generated build directory.
     DIST.mkdir(parents=True)
@@ -98,7 +118,11 @@ Os arquivos de resultados completos ficam em desenvolvimento/build.
         assert "Vivver-Contador/LEIA-PRIMEIRO.html" in names
         assert not any("node_modules/" in n or "upload/" in n or "helper" in n for n in names)
     digest = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
-    print(json.dumps({"file": str(ARCHIVE), "size_bytes": ARCHIVE.stat().st_size, "files": len(names), "sha256": digest}, ensure_ascii=False))
+    print(json.dumps({
+        "file": str(ARCHIVE), "size_bytes": ARCHIVE.stat().st_size, "files": len(names), "sha256": digest,
+        "extension": {"file": str(extension), "size_bytes": extension.stat().st_size,
+                      "sha256": hashlib.sha256(extension.read_bytes()).hexdigest()}
+    }, ensure_ascii=False))
 
 if __name__ == "__main__":
     main()
