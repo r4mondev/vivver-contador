@@ -2,7 +2,9 @@
 
 Extensão para **Chrome e Edge** que soma as vagas do mês exibido no Vivver de Contagem. O resumo aparece junto à legenda do calendário e acompanha as trocas de agenda e de mês.
 
-[Baixar o projeto em ZIP](https://github.com/r4mondev/vivver-contador/archive/refs/heads/main.zip) · [Como instalar](#como-instalar) · [Testes](#testes)
+[![Baixar só a extensão (ZIP)](docs/baixar-extensao.svg)](https://github.com/r4mondev/vivver-contador/releases/download/v1.0.0/vivver-contador-extensao-1.0.0.zip)
+
+**Versão 1.0.0** · 17 KB · [Como instalar](#como-instalar) · [Baixar projeto completo](https://github.com/r4mondev/vivver-contador/archive/refs/heads/main.zip)
 
 ![Agenda fictícia com 163 vagas disponíveis, 125 utilizadas, uma bloqueada, três feriados e total de 288](docs/demonstracao.png)
 
@@ -10,13 +12,13 @@ Extensão para **Chrome e Edge** que soma as vagas do mês exibido no Vivver de 
 
 ## Como instalar
 
-1. Baixe o ZIP acima e extraia a pasta para um local permanente.
+1. [Baixe só a extensão](https://github.com/r4mondev/vivver-contador/releases/download/v1.0.0/vivver-contador-extensao-1.0.0.zip) e extraia o ZIP em uma pasta permanente, como `Documentos/Vivver Contador`.
 2. Abra `chrome://extensions` no Chrome ou `edge://extensions` no Edge.
 3. Ative o **Modo do desenvolvedor** e clique em **Carregar sem compactação** ou **Carregar descompactado**.
-4. Selecione a pasta [`src`](src/) dentro do projeto extraído. Ela contém o arquivo `manifest.json`.
+4. Selecione **a pasta extraída que contém `manifest.json`**. Mantenha essa pasta no computador enquanto usar a extensão.
 5. Atualize a aba do [Vivver de Contagem](https://www.contagem-mg.vivver.com/desktop) e abra a agenda de serviço.
 
-Se você recebeu o pacote de instalação `vivver-contador-1.0.0.zip`, selecione a pasta `extensao` no passo 4. O [guia de instalação](docs/LEIA-PRIMEIRO.html) pode ser aberto no navegador depois de extrair o ZIP. Em um computador com instalação restrita, consulte a equipe de TI.
+Se você baixou o projeto completo, escolha a pasta [`src`](src/) no passo 4. No pacote que inclui o guia e os arquivos de desenvolvimento, escolha `extensao`. O [guia em HTML](docs/LEIA-PRIMEIRO.html) está disponível no projeto completo. Em computadores com instalação restrita, consulte a equipe de TI.
 
 ## Como conferir o total
 
@@ -58,6 +60,11 @@ python3 tests/browser_test.py
 
 O script também aceita o caminho de um Chromium local na variável `VIVVER_TEST_CHROMIUM`. Os resultados e as capturas ficam em `build/`. Os testes locais não validam a sessão autenticada do Vivver.
 
-## Pacote de instalação
+## Gerar os pacotes
 
-Depois de executar `npm test`, rode `python3 build_package.py`. O script verifica o manifesto e cria `vivver-contador-1.0.0.zip` na pasta acima do projeto. Ele reúne a extensão, o guia de instalação e os arquivos de desenvolvimento.
+Depois de executar `npm test`, rode `python3 build_package.py`. O script verifica o manifesto e gera dois arquivos.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `build/vivver-contador-extensao-1.0.0.zip` | Só a extensão, com `manifest.json` na raiz, dois scripts e quatro ícones. |
+| `../vivver-contador-1.0.0.zip` | Pacote completo com a pasta `extensao`, o guia e os arquivos de desenvolvimento. |

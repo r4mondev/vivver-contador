@@ -16,7 +16,7 @@
   <header>
     <p class="eyebrow">Guia de instalação · Windows <span class="version">Versão 1.0.0</span></p>
     <h1>Vivver · Contador de agendas</h1>
-    <p class="lede">Abra a agenda e veja a soma das quantidades perto da legenda. Este guia mostra como instalar a extensão no Chrome e conferir o primeiro resultado. A instalação usa a pasta pronta: você não precisa programar.</p>
+    <p class="lede">Abra a agenda e veja a soma das quantidades perto da legenda. Este guia mostra como instalar a extensão no Chrome e conferir o primeiro resultado. A instalação usa a pasta extraída do ZIP.</p>
     <nav aria-label="Neste guia">
       <a href="#instalar">Instalar no Chrome</a>
       <a href="#conferir">Conferir a primeira agenda</a>
@@ -33,12 +33,12 @@
 
     <section id="instalar" aria-labelledby="instalar-titulo">
       <h2 id="instalar-titulo">1. Instale no Chrome</h2>
-      <p>Use o <a href="https://github.com/r4mondev/vivver-contador/archive/refs/heads/main.zip">ZIP do GitHub</a> ou o pacote de instalação <strong>vivver-contador-1.0.0.zip</strong>. As etapas do navegador seguem a documentação oficial do Chrome.<a class="source-ref" href="#fonte-chrome" aria-label="Ver fonte oficial do Chrome"> [1]</a></p>
+      <p><a href="https://github.com/r4mondev/vivver-contador/releases/download/v1.0.0/vivver-contador-extensao-1.0.0.zip"><strong>Baixar só a extensão (ZIP, 17 KB)</strong></a>. Este é o arquivo que você precisa para instalar o contador. As etapas do navegador seguem a documentação oficial do Chrome.<a class="source-ref" href="#fonte-chrome" aria-label="Ver fonte oficial do Chrome"> [1]</a></p>
       <ol class="steps">
         <li><div><h3>Extraia o arquivo ZIP</h3><p>No Explorador de Arquivos do Windows, clique com o botão direito no ZIP e escolha <strong>Extrair Tudo…</strong>. Guarde a pasta extraída em um lugar permanente, como Documentos.</p></div></li>
         <li><div><h3>Abra a página de extensões</h3><p>No Chrome, digite este endereço na barra de endereços e pressione Enter:</p><code class="address">chrome://extensions</code><p class="small">Digite na barra do navegador, na parte de cima da janela.</p></div></li>
         <li><div><h3>Ative o Modo do desenvolvedor</h3><p>Na página de extensões, ligue a opção <strong>Modo do desenvolvedor</strong> (<span lang="en">Developer mode</span>).</p></div></li>
-        <li><div><h3>Escolha a pasta da extensão</h3><p>Clique em <strong>Carregar sem compactação</strong> (<span lang="en">Load unpacked</span>). No ZIP do GitHub, escolha <strong>src</strong>. No pacote de instalação, escolha <strong>extensao</strong>.</p><div class="folder">GitHub → vivver-contador-main → src<br>Pacote de instalação → Vivver-Contador → extensao</div><p>Confirme que a pasta contém <code>manifest.json</code> e clique em <strong>Selecionar pasta</strong>.</p></div></li>
+        <li><div><h3>Escolha a pasta da extensão</h3><p>Clique em <strong>Carregar sem compactação</strong> (<span lang="en">Load unpacked</span>). Selecione a pasta extraída que contém <code>manifest.json</code> e clique em <strong>Selecionar pasta</strong>.</p><div class="folder">Só a extensão → pasta extraída<br>Projeto completo do GitHub → src<br>Pacote com guia e desenvolvimento → extensao</div><p>Mantenha os arquivos nessa pasta enquanto usar a extensão.</p></div></li>
         <li><div><h3>Confirme que a extensão está ligada</h3><p>A extensão <strong>Vivver — Contador de agendas</strong> deve aparecer na lista. Deixe o botão de ativação ligado e mantenha a pasta selecionada no local escolhido.</p></div></li>
         <li><div><h3>Abra a agenda no Vivver</h3><p>Acesse o <a href="https://www.contagem-mg.vivver.com/desktop" target="_blank" rel="noopener noreferrer">Vivver de Contagem</a> com seu login habitual. Se ele já estiver aberto, pressione <strong>F5</strong> uma vez. Abra a agenda e aguarde o calendário terminar de carregar.</p></div></li>
       </ol>
@@ -94,7 +94,7 @@
 
     <section id="edge" aria-labelledby="edge-titulo">
       <h2 id="edge-titulo">Usar no Microsoft Edge</h2>
-      <p>O mesmo pacote pode ser carregado no Edge. Abra <code>edge://extensions</code>, ative <strong>Modo do desenvolvedor</strong> e escolha <strong>Carregar descompactado</strong> ou <span lang="en">Load unpacked</span>. Selecione <strong>src</strong> no ZIP do GitHub ou <strong>extensao</strong> no pacote de instalação. Confira se a pasta contém <code>manifest.json</code> e atualize a aba do Vivver.<a class="source-ref" href="#fonte-edge" aria-label="Ver fonte oficial do Edge"> [2]</a></p>
+      <p>O mesmo pacote pode ser carregado no Edge. Abra <code>edge://extensions</code>, ative <strong>Modo do desenvolvedor</strong> e escolha <strong>Carregar descompactado</strong> ou <span lang="en">Load unpacked</span>. Selecione a pasta extraída que contém <code>manifest.json</code> e atualize a aba do Vivver.<a class="source-ref" href="#fonte-edge" aria-label="Ver fonte oficial do Edge"> [2]</a></p>
       <p class="no-bottom">As políticas do computador também se aplicam ao Edge. Se houver bloqueio, a equipe de TI precisa orientar ou fazer a instalação.</p>
     </section>
 
@@ -109,7 +109,7 @@
     </section>
   </main>
   <footer>
-    <p class="no-bottom"><strong>Vivver · Contador de agendas — 1.0.0</strong><br>Ferramenta complementar preparada para o endereço de Contagem. O pacote contém a extensão, este guia e os arquivos de desenvolvimento. Para instalar, use a pasta que contém <strong>manifest.json</strong>.</p>
+    <p class="no-bottom"><strong>Vivver · Contador de agendas — 1.0.0</strong><br>Ferramenta complementar preparada para o endereço de Contagem. O ZIP da extensão contém apenas os arquivos necessários para instalar o contador.</p>
   </footer>
 </body>
 </html>
