@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Instalar o Vivver Contador</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#20354c}
+main{max-width:705px;padding:clamp(14px,4vw,36px) 15px;margin:auto}
+header,.row,.browser,section{display:flex;align-items:center;gap:12px}
+header{margin:0 0 16px}.brand{display:grid;place-items:center;background:#0d5989;color:white;border-radius:11px;width:43px;height:43px;flex:none}
+h1,h2,p{margin:0}h1{letter-spacing:-.7px;font-size:clamp(21px,4vw,26px);line-height:1.2}h2{font-size:18px;color:#142f48}
+header p,small,footer{font-size:13px;color:#566e83}p{color:#425c73;margin:5px 0 10px;font-size:15px}header p{margin:2px 0 0}
+article{background:white;border-radius:14px;border:1px solid #d6e0ea;overflow:hidden;box-shadow:0 4px 18px #183e5708}
+section{padding:19px clamp(12px,3vw,24px);align-items:flex-start}section+section{border-top:1px solid #e0e7ef}
+.index{display:grid;place-items:center;flex:none;background:#e1f0fb;color:#075d95;font-weight:700;border-radius:50%;width:29px;height:29px}
+article section>div{width:100%;min-width:0}
+a{color:#096199;text-underline-offset:3px}
+button{font:inherit;background:#fff;border:1px solid #bfd3e4;padding:9px 14px;border-radius:7px;font-weight:600;cursor:pointer;color:#0c5386;font-size:14px}
+button:hover{background:#eff8ff}button:focus-visible,a:focus-visible{outline:3px solid #2686bf;outline-offset:2px}
+button[aria-pressed=true]{background:#e4f3ff;border-color:#3283b9;color:#054c7d}
+#prep{background:#107140;color:white;border:1px solid #0f653a}#prep:hover{background:#0d5f34}
+button:disabled{opacity:.68;cursor:default}
+.row,.browser{flex-wrap:wrap;gap:8px}
+.browser{margin:12px 0 10px}.browser button{padding:6px 12px}
+code{font:600 14px ui-monospace,Consolas,monospace;padding:8px;background:#eef3f8;border-radius:6px;overflow-wrap:anywhere}
+#status,#copyStatus{font-size:14px;line-height:1.45;display:block}
+#status:not(:empty),#copyStatus:not(:empty){margin-top:10px;color:#125b42;font-weight:600}#status.warn:not(:empty){color:#925016}
+small{display:block;margin-top:8px}footer{padding:14px 4px 0}footer p{font-size:13px;margin:0 0 7px}
+details{font-size:14px;margin-top:10px}summary{cursor:pointer;color:#175d8e}details p{font-size:14px}
+@media(max-width:460px){section{gap:8px}.index{width:23px;height:23px;font-size:14px}h2{font-size:16px}p{font-size:14px}code{font-size:13px}.row{gap:9px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2m-8 3h2"/></svg></span><div><h1>Instalar o Vivver Contador</h1><p>Versão {{VERSION}} · Chrome e Edge no computador</p></div></header>
+<article>
+<section><span class="index">1</span><div>
+<h2>Prepare a pasta da extensão</h2>
+<p>Escolha onde guardar a pasta <strong>Vivver Contador {{VERSION}}</strong>. Autorize a gravação quando o navegador pedir. Mantenha a pasta no computador depois de instalar.</p>
+<div class="row"><button id="prep" type="button">Escolher local e preparar</button></div>
+<output id="status" role="status"></output>
+<small>O assistente já inclui a extensão. Ele funciona offline e não substitui arquivos de outra instalação.</small>
+<details><summary>Já tenho uma versão instalada</summary><p>Para atualizar sem duplicar a extensão, use o ZIP da nova versão. Extraia o conteúdo na pasta da extensão anterior, substitua os arquivos dela e clique em <strong>Recarregar</strong> no cartão do Vivver Contador. Atualize a aba do Vivver.</p></details>
+</div></section>
+<section><span class="index">2</span><div>
+<h2>Abra a página de extensões</h2>
+<div class="browser" role="group" aria-label="Navegador"><button type="button" id="chrome">Chrome</button><button type="button" id="edge">Edge</button></div>
+<div class="row"><code id="address">chrome://extensions</code><button type="button" id="copy">Copiar endereço</button></div>
+<output id="copyStatus" role="status"></output>
+<p>Cole o endereço na barra de uma nova aba e pressione <strong>Enter</strong>.</p>
+</div></section>
+<section><span class="index">3</span><div>
+<h2>Ative a extensão no navegador</h2>
+<p>Ative o <strong>Modo do desenvolvedor</strong>. Clique em <strong id="load">Carregar sem compactação</strong> e escolha a pasta <strong id="folder">Vivver Contador {{VERSION}}</strong> que contém <strong>manifest.json</strong>.</p>
+<p>Atualize a aba do Vivver e abra a agenda. Use a seta ao lado do total para mudar a posição do contador.</p>
+</div></section>
+</article>
+<footer><p>Se o computador bloquear a instalação, consulte a equipe de TI. O assistente prepara os arquivos e a ativação é feita no navegador.</p>
+<a href="https://github.com/r4mondev/vivver-contador/releases/download/v{{VERSION}}/vivver-contador-extensao-{{VERSION}}.zip">Prefiro baixar o ZIP</a> · <a href="https://github.com/r4mondev/vivver-contador">Ver o projeto no GitHub</a></footer>
+</main>
+<script>
+"use strict";
+const files = /* ARQUIVOS */{};
+const id = name => document.getElementById(name);
+const dest = 'Vivver Contador {{VERSION}}';
+const zip = 'Baixe o ZIP no fim da página e extraia os arquivos em uma pasta permanente.';
+function show(message,warn=false) {
+  id('status').textContent=message;
+  id('status').classList.toggle('warn',warn);
+}
+function browser(name) {
+  for (const b of ['chrome','edge']) id(b).setAttribute('aria-pressed',String(name===b));
+  id('address').textContent=name+'://extensions';
+  id('load').textContent=name==='chrome'?'Carregar sem compactação':'Carregar descompactado';
+  id('copyStatus').textContent='';
+}
+browser(/Edg\//.test(navigator.userAgent)?'edge':'chrome');
+for (const name of ['chrome','edge']) id(name).onclick=()=>browser(name);
+id('copy').onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(id('address').textContent);
+    id('copyStatus').textContent='Endereço copiado.';
+  } catch {
+    const range=document.createRange();
+    range.selectNodeContents(id('address'));
+    const sel=getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    id('copyStatus').textContent='Pressione Ctrl+C para copiar o endereço selecionado.';
+  }
+};
+if (!window.isSecureContext || typeof window.showDirectoryPicker!=='function' || !Object.keys(files).length) {
+  id('prep').disabled=true;
+  show('A preparação automática está indisponível aqui. '+zip,true);
+}
+async function writeFiles(dir) {
+  // Apenas os arquivos locais do pacote. O manifesto fica por último.
+  for (const [path,base64] of Object.entries(files)) {
+    const parts=path.split('/');
+    let parent=dir;
+    for (const part of parts.slice(0,-1)) parent=await parent.getDirectoryHandle(part,{create:true});
+    const file=await parent.getFileHandle(parts.at(-1),{create:true});
+    const data=Uint8Array.from(atob(base64), c=>c.charCodeAt(0));
+    const out=await file.createWritable();
+    try { await out.write(data); await out.close(); }
+    catch(e) { await out.abort().catch(()=>{}); throw e; }
+    const saved=new Uint8Array(await (await file.getFile()).arrayBuffer());
+    if (saved.length!==data.length || !saved.every((v,i)=>v===data[i])) throw Error('gravação incompleta');
+  }
+}
+id('prep').onclick=async()=>{
+  let started=false;
+  id('prep').disabled=true;
+  try {
+    const folder=await window.showDirectoryPicker({mode:'readwrite'});
+    const target=await folder.getDirectoryHandle(dest,{create:true});
+    for await (const name of target.keys()) {
+      show('A pasta '+dest+' já tem arquivos. Escolha outro local ou veja as instruções de atualização.',true);
+      return;
+    }
+    started=true;
+    show('Preparando os arquivos…');
+    await writeFiles(target);
+    id('folder').textContent=folder.name+' → '+dest;
+    id('prep').textContent='Pasta preparada';
+    show('Arquivos conferidos em '+folder.name+' → '+dest+'. Continue no passo 2.');
+  } catch(e) {
+    show(!started && e.name==='AbortError'?'Seleção cancelada. Você pode tentar novamente.':
+      (started?'A pasta está incompleta. Não carregue essa pasta. ':'Não foi possível preparar a pasta. ')+zip,true);
+  } finally {
+    id('prep').disabled=id('prep').textContent==='Pasta preparada';
+  }
+};
+</script>
+</body>
+</html>

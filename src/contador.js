@@ -1,5 +1,5 @@
-/* Vivver Contador 1.0.0 — page reading and an isolated summary panel only.
- * No fetch, XHR, cookies, storage, clipboard, form submission or agenda writes.
+/* Vivver Contador 1.1.0 — page reading and an isolated summary panel only.
+ * Only the position is stored locally. No agenda data leaves the page.
  * The manifest restricts execution to https://www.contagem-mg.vivver.com/.
  */
 (() => {
@@ -15,6 +15,43 @@
   const records = new Map();
   const integer = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
   let scheduled = 0;
+
+  // Uma preferência local por perfil do navegador. Nenhuma informação da agenda.
+  const POSITION_KEY = "vivverPosicao";
+  let position = "bottom";
+  let changed = false;
+  let stopped = false;
+  function setPosition(value) {
+    const next = value === "top" ? "top" : "bottom";
+    if (stopped || position === next) return;
+    position = next;
+    for (const record of records.values()) {
+      if (record.table.isConnected) place(record);
+    }
+  }
+  function onPreference(changes, area) {
+    if (area === "local" && changes[POSITION_KEY]) {
+      changed = true;
+      setPosition(changes[POSITION_KEY].newValue);
+    }
+  }
+  async function restorePreference() {
+    try {
+      const storage = globalThis.chrome?.storage;
+      if (!storage?.local) return;
+      storage.onChanged?.addListener(onPreference);
+      const saved = await storage.local.get(POSITION_KEY);
+      if (!changed) setPosition(saved?.[POSITION_KEY]);
+    } catch { /* Sem armazenamento, a escolha vale para esta página. */ }
+  }
+  async function togglePosition(record) {
+    changed = true;
+    setPosition(position === "top" ? "bottom" : "top");
+    record.shadow.querySelector("[data-move]").focus({ preventScroll: true });
+    try {
+      await globalThis.chrome?.storage?.local?.set({ [POSITION_KEY]: position });
+    } catch { /* Uma atualização pode invalidar o contexto da extensão. */ }
+  }
 
   function own(node) {
     const el = node && (node.nodeType === 1 ? node : node.parentElement);
@@ -67,14 +104,15 @@
     return null;
   }
 
-  function findLegend(table) {
+  function findLegend(table, previous) {
     let scope = table.parentElement;
     for (let level = 0; scope && scope !== document.body && level < 7; level++, scope = scope.parentElement) {
       // Never borrow a neighbouring calendar's legend, even if ours is missing.
       const otherCalendar = [...scope.querySelectorAll("table")].some(candidate => candidate !== table && displayed(candidate) && candidate.querySelector("td.day-cell"));
       if (otherCalendar) break;
       const markers = Array.from(scope.querySelectorAll("span.label,span[color]"))
-        .filter(node => !table.contains(node) && !own(node) && displayed(node) && legendCategory(node.textContent));
+        .filter(node => !table.contains(node) && !own(node) && legendCategory(node.textContent) &&
+          (displayed(node) || (previous?.contains(node) && displayed(previous.parentElement))));
       const groups = new Set();
       for (const marker of markers) {
         let parent = marker.parentElement;
@@ -172,55 +210,138 @@
     };
   }
 
+  // Só ocultar o grupo original se ele contiver exatamente as quatro etiquetas.
+  // Se houver botões, filtros ou texto extra, preservá-los e usar a linha seguinte.
+  function simpleLegend(group) {
+    if (!group.matches("div,section,p,span") || group.closest("button,a,label,[role=button],[contenteditable=true]")) return false;
+    const labels = [...group.querySelectorAll("span.label,span[color]")];
+    if (labels.length !== 4 || new Set(labels.map(el => legendCategory(el.textContent)).filter(Boolean)).size !== 4) return false;
+    if (group.matches("[onclick],[tabindex],[role=button]") ||
+        group.querySelector("[onclick],[tabindex],[role=button],[contenteditable=true]")) return false;
+    if ([...group.querySelectorAll("*")].some(el => !el.matches("div,span,b,strong,small,br"))) return false;
+    return normalize(group.textContent).replace(/\s/g, "") ===
+      labels.map(el => normalize(el.textContent)).join("").replace(/\s/g, "");
+  }
+
+  function releaseLegend(record) {
+    if (!record.legend) return;
+    record.legend.removeAttribute("data-vivver-legenda");
+    record.legend = null;
+  }
+
+  function topAnchor(table) {
+    const period = findPeriod(table);
+    if (!period || period.scope === document.body) return table;
+    let anchor = period.heading;
+    while (anchor.parentElement && anchor.parentElement !== period.scope) anchor = anchor.parentElement;
+    if (anchor.contains(table) || anchor.closest("table") === table) return table;
+    return (anchor.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING) ? anchor : table;
+  }
+
+  function place(record) {
+    const { table, host, shadow } = record;
+    const top = position === "top";
+    const group = top ? null : findLegend(table, record.legend);
+    const anchor = top ? topAnchor(table) : group || table;
+    if (!anchor.parentElement) return;
+    const hide = group && simpleLegend(group) ? group : null;
+    if (record.legend !== hide) {
+      releaseLegend(record);
+      if (hide) {
+        record.legend = hide;
+        hide.setAttribute("data-vivver-legenda", "simples");
+      }
+    }
+    const move = shadow.querySelector("[data-move]");
+    const tip = top ? "Mover para baixo, na legenda" : "Mover para o topo";
+    if (move.title !== tip) {
+      move.title = tip;
+      move.setAttribute("aria-label", tip);
+    }
+    host.dataset.placement = top ? "top" : group ? "legend" : "calendar";
+    if (top && host.nextElementSibling !== anchor) anchor.before(host);
+    if (!top && host.previousElementSibling !== anchor) anchor.after(host);
+  }
+
   function makePanel(table) {
     const host = document.createElement("vivver-contador");
-    host.setAttribute("data-version", "1.0.0");
+    host.setAttribute("data-version", "1.1.0");
+    host.setAttribute("role", "group");
     host.setAttribute("aria-label", "Contagem das vagas da agenda");
-    host.style.cssText = "display:block;box-sizing:border-box;clear:both;width:100%;max-width:100%;margin:8px 0 0;position:relative;";
     const shadow = host.attachShadow({ mode: "open" });
-    // Constant markup only. No page-supplied text is inserted through innerHTML.
     shadow.innerHTML = `
       <style>
-        :host{color-scheme:light;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;text-align:left;color:#263647}
-        *{box-sizing:border-box} .panel{background:#fff;border:1px solid #d4dde5;border-top:3px solid #328ab3;border-radius:5px;padding:11px;box-shadow:0 1px 3px #1b32400c}
-        .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.title{font-weight:700;font-size:12px;color:#244459}.period{font-size:11px;color:#617486;text-align:right}
-        .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.card{min-width:0;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:7px 5px 6px;border-top:3px solid var(--color)}
-        .label{font-size:10px;font-weight:600;display:block;color:var(--ink);white-space:nowrap}.number{font-size:22px;line-height:1.3;font-weight:700;display:block;color:#263647;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-        .blocked{--color:#555454;--line:#dedddd;--bg:#f5f5f5;--ink:#4d4c4c}.available{--color:#5cb85c;--line:#cde7cd;--bg:#f3faf3;--ink:#357235}.used{--color:#f0ad4e;--line:#f1dfc5;--bg:#fff9ee;--ink:#916013}.holiday{--color:#d9534f;--line:#f0d2d0;--bg:#fff5f4;--ink:#a33d39}
-        .total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;background:#edf5fa;border:1px solid #d2e4f1;border-radius:4px;padding:8px 10px}.total strong{display:block;font-size:12px;color:#244e6d}.total small{display:block;font-size:10px;color:#54758b}.total .number{font-size:27px;color:#204e70}
-        .foot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.status{font-size:10px;color:#667887;min-width:0}.status:before{content:"";display:inline-block;background:#5d9b70;width:5px;height:5px;border-radius:50%;margin:0 5px 1px 0}
-        button{font:inherit;font-size:10px;white-space:nowrap;cursor:pointer;color:#315e7c;background:#fff;border:1px solid #d4dfe8;border-radius:4px;padding:4px 6px}button:hover{background:#edf5fa}button:focus-visible{outline:2px solid #287ca9;outline-offset:2px}
-        :host([data-state="loading"]) .status:before{background:#cf952f}:host([data-state="error"]) .status{color:#9b3e37}:host([data-state="error"]) .status:before{background:#c74f44}
-        @media(max-width:420px){.label{font-size:9px}.number{font-size:20px}.panel{padding:9px}.cards{gap:4px}.card{padding:6px 4px}}@media print{button{display:none}}
+        :host{display:block;box-sizing:border-box;clear:both;width:100%;min-width:0;max-width:100%;margin:8px 0 0;position:relative;container-type:inline-size;color-scheme:light;font:12px/1.4 Arial,Helvetica,sans-serif;color:#263647;text-align:left}
+        :host([data-placement=top]){margin:0 0 8px}
+        *{box-sizing:border-box}
+        .panel{padding:8px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#fff;box-shadow:0 1px 2px #1f3d5110;border:1px solid #cfdae2;border-radius:4px;min-height:47px}
+        .card,.label,.total,.actions{display:flex;align-items:center;min-width:0}
+        .card{gap:6px;max-width:100%}
+        .label{gap:5px;color:#374c5c;flex-shrink:0}
+        .label::before{content:"";width:9px;height:9px;display:block;border-radius:2px;background:var(--color);box-shadow:inset 0 0 0 1px #0000000e}
+        .number{font-size:15px;font-weight:700;line-height:1.15;color:#182f40;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+        .total{background:#e5f3ff;gap:7px;padding:5px 9px;color:#164f78;border-radius:4px;justify-content:center;min-height:30px;max-width:100%}
+        .total .number{color:#07547f;font-size:17px}
+        .actions{gap:1px}
+        button{width:27px;height:28px;padding:0;border:0;display:grid;place-items:center;color:#33658e;border-radius:4px;background:transparent;cursor:pointer}
+        button:hover{background:#e7f2fb;color:#064f81}
+        button:focus-visible{outline:2px solid #287ca9;outline-offset:1px}
+        svg{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;width:16px;height:16px}
+        :host([data-placement=top]) [data-move] svg{transform:rotate(180deg)}
+        .status,.period{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+        :host([data-state=error]) .status{position:static;clip-path:none;width:auto;height:auto;font-size:12px;flex-basis:100%;grid-column:1/-1;order:8;padding-top:2px;color:#9b3e37;font-weight:bold}
+        :host([data-state=loading]) [data-refresh] svg{animation:turn 1.1s linear infinite}
+        @keyframes turn{to{transform:rotate(360deg)}}
+        @media(prefers-reduced-motion:reduce){[data-refresh] svg{animation:none!important}}
+        @media print{.actions{display:none}}
+        @container (max-width:599px){
+          .panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(55px,1fr) 55px;padding:7px;gap:3px}
+          .card{flex-direction:column;gap:4px}.label{font-size:10px;gap:3px}
+          .label::before{width:7px;height:7px}.total{flex-direction:column;gap:3px;padding:4px}
+          .total strong{font-size:10px}.total .number{font-size:15px}
+        }
+        @container (max-width:492px){
+          .panel{grid-template-columns:1fr 1fr minmax(55px,.62fr) 28px;gap:4px 9px;padding:5px 8px}
+          .card{flex-direction:row;justify-content:space-between;gap:3px}.label{font-size:11px}
+          .total{grid-column:3;grid-row:1/3;height:100%}
+          .actions{grid-column:4;grid-row:1/3;flex-direction:column}
+          .number{font-size:14px}
+        }
+        @container (max-width:350px){
+          .panel{grid-template-columns:repeat(2,minmax(0,1fr)) 28px;padding:5px 7px;gap:5px 9px}
+          .label{font-size:10px}.number{font-size:13px}
+          .total{grid-column:1/3;grid-row:3;flex-direction:row;gap:8px}
+          .actions{grid-row:1/4;grid-column:3}
+        }
+        @container (max-width:269px){
+          .panel{grid-template-columns:1fr 28px}.total{grid-column:1;grid-row:auto}.actions{grid-column:2;grid-row:1/6}
+        }
       </style>
       <section class="panel">
-        <header class="head"><span class="title">Resumo da agenda</span><span class="period" data-period>Mês exibido</span></header>
-        <div class="cards">
-          <div class="card blocked"><span class="label">Bloqueadas</span><span class="number" data-count="blocked">—</span></div>
-          <div class="card available"><span class="label">Disponíveis</span><span class="number" data-count="available">—</span></div>
-          <div class="card used"><span class="label">Utilizadas</span><span class="number" data-count="used">—</span></div>
-          <div class="card holiday"><span class="label">Feriados</span><span class="number" data-count="holiday">—</span></div>
+        <span class="period" data-period>Mês exibido</span>
+        <div class="card" style="--color:#555454"><span class="label">Bloqueadas</span><span class="number" data-count="blocked">—</span></div>
+        <div class="card" style="--color:#5cb85c"><span class="label">Disponíveis</span><span class="number" data-count="available">—</span></div>
+        <div class="card" style="--color:#f0ad4e"><span class="label">Utilizadas</span><span class="number" data-count="used">—</span></div>
+        <div class="card" style="--color:#d9534f"><span class="label">Feriados</span><span class="number" data-count="holiday">—</span></div>
+        <div class="total" title="Disponíveis + utilizadas"><strong>Total</strong><span class="number" data-count="total">—</span></div>
+        <div class="actions">
+          <button type="button" data-refresh aria-label="Recontar" title="Recontar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.34 6.66M20 4v7h-7"/></svg></button>
+          <button type="button" data-move><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16M6 14l6-6 6 6M12 8v13"/></svg></button>
         </div>
-        <div class="total"><div><strong>Total geral</strong><small>Disponíveis + utilizadas</small></div><span class="number" data-count="total">—</span></div>
-        <footer class="foot"><span class="status" data-status role="status" aria-live="polite">Lendo o calendário…</span><button type="button" title="Conferir novamente os números que já aparecem no calendário">Recontar</button></footer>
+        <span class="status" data-status role="status" aria-live="polite">Lendo o calendário…</span>
       </section>`;
-    const record = { table, host, shadow, scope: table.parentElement, signature: null, changedAt: 0, timer: 0, nav: null, wasBusy: false, revision: 0 };
-    shadow.querySelector("button").addEventListener("click", () => {
+    const record = { table, host, shadow, legend: null, scope: table.parentElement, signature: null, changedAt: 0, timer: 0, nav: null, wasBusy: false, revision: 0 };
+    shadow.querySelector("[data-refresh]").addEventListener("click", () => {
       record.nav = null;
       record.signature = null;
       state(record, "loading", "Conferindo o calendário…");
       evaluate(record);
     });
+    shadow.querySelector("[data-move]").addEventListener("click", () => togglePosition(record));
+    shadow.addEventListener("click", event => event.stopPropagation());
     place(record);
     state(record, "loading", "Lendo o calendário…");
     return record;
-  }
-
-  function place(record) {
-    const anchor = findLegend(record.table) || record.table;
-    if (!anchor.parentElement) return;
-    if (record.host.previousElementSibling !== anchor) anchor.after(record.host);
-    record.host.dataset.placement = anchor === record.table ? "calendar" : "legend";
   }
 
   function state(record, name, message, totals) {
@@ -303,7 +424,7 @@
     }
     for (const [table, record] of records) {
       if (table.isConnected && displayed(table)) tables.add(table);
-      else { clearTimeout(record.timer); record.host.remove(); records.delete(table); }
+      else { clearTimeout(record.timer); releaseLegend(record); record.host.remove(); records.delete(table); }
     }
     for (const table of tables) {
       let record = records.get(table);
@@ -376,16 +497,19 @@
   // A low-frequency, read-only fallback catches framework updates without mutations.
   const heartbeat = setInterval(() => { if (!document.hidden) schedule(); }, 2500);
   globalThis[INSTANCE] = Object.freeze({
-    version: "1.0.0",
+    version: "1.1.0",
     stop() {
+      stopped = true;
+      try { globalThis.chrome?.storage?.onChanged?.removeListener(onPreference); } catch {}
       observer.disconnect(); clearInterval(heartbeat); clearTimeout(scheduled);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("change", onChange, true);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("resize", schedule);
-      for (const record of records.values()) { clearTimeout(record.timer); record.host.remove(); }
+      for (const record of records.values()) { clearTimeout(record.timer); releaseLegend(record); record.host.remove(); }
       records.clear(); delete globalThis[INSTANCE];
     }
   });
   scan();
+  restorePreference();
 })();

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gera o ZIP da extensão para o GitHub e o pacote completo de desenvolvimento."""
 from pathlib import Path
+import base64
 import hashlib
 import json
 import shutil
@@ -10,13 +11,15 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
 DIST = BUILD / "Vivver-Contador"
-ARCHIVE = ROOT.parent / "vivver-contador-1.0.0.zip"
+VERSION = json.loads((ROOT / "src/manifest.json").read_text(encoding="utf-8"))["version"]
+ARCHIVE = ROOT.parent / f"vivver-contador-{VERSION}.zip"
 
 def package_extension(manifest):
     """Coloca o manifesto na raiz e inclui somente os scripts e ícones declarados."""
     files = {"manifest.json", *manifest["icons"].values()}
     for script in manifest["content_scripts"]:
         files.update(script["js"])
+        files.update(script.get("css", []))
     source = ROOT / "src"
     archive = BUILD / f"vivver-contador-extensao-{manifest['version']}.zip"
     with zipfile.ZipFile(archive, "w") as z:
@@ -35,6 +38,18 @@ def package_extension(manifest):
             raise SystemExit("Falha na verificação do ZIP da extensão.")
     return archive
 
+def prepare_assistant(archive):
+    """Gera um guia local com cópias exatas dos arquivos do ZIP, manifesto por último."""
+    with zipfile.ZipFile(archive) as package:
+        names = sorted(package.namelist(), key=lambda name: name == "manifest.json")
+        data = {name: base64.b64encode(package.read(name)).decode("ascii") for name in names}
+    template = (ROOT / "docs/assistente.html").read_text(encoding="utf-8")
+    output = BUILD / f"instalar-vivver-contador-{VERSION}.html"
+    html = template.replace("{{VERSION}}", VERSION).replace("/* ARQUIVOS */{}", json.dumps(data))
+    output.write_text(html, encoding="utf-8")
+    return output
+
+
 def main():
     dom = json.loads((BUILD / "dom-test-results.json").read_text(encoding="utf-8"))
     if dom.get("failed") or dom.get("unhandledErrors") or dom.get("passed", 0) < 20:
@@ -44,15 +59,20 @@ def main():
     if unit.returncode:
         raise SystemExit("Os testes de cálculo falharam.")
     manifest = json.loads((ROOT / "src/manifest.json").read_text(encoding="utf-8"))
-    if manifest["content_scripts"][0]["matches"] != ["https://www.contagem-mg.vivver.com/*"]:
+    if (manifest["manifest_version"] != 3 or len(manifest["content_scripts"]) != 1
+            or manifest["content_scripts"][0]["matches"] != ["https://www.contagem-mg.vivver.com/*"]):
         raise SystemExit("Escopo do domínio mudou; revisar antes de empacotar.")
-    for file in manifest["content_scripts"][0]["js"] + list(manifest["icons"].values()):
+    scripts = manifest["content_scripts"][0]
+    if manifest.get("permissions") != ["storage"]:
+        raise SystemExit("Somente a posição da faixa deve ser salva localmente.")
+    for file in scripts["js"] + scripts["css"] + list(manifest["icons"].values()):
         if not (ROOT / "src" / file).is_file():
             raise SystemExit("Arquivo referido pelo manifesto ausente.")
-    for field in ("permissions", "host_permissions", "optional_permissions", "externally_connectable", "web_accessible_resources"):
+    for field in ("optional_host_permissions", "host_permissions", "optional_permissions", "externally_connectable", "web_accessible_resources"):
         if field in manifest:
             raise SystemExit("Permissão adicional exige revisão.")
     extension = package_extension(manifest)
+    assistant = prepare_assistant(extension)
     if DIST.exists():
         shutil.rmtree(DIST)  # Only this disposable generated build directory.
     DIST.mkdir(parents=True)
@@ -63,16 +83,16 @@ def main():
     for dirname in ("src", "docs"):
         shutil.copytree(ROOT / dirname, dev / dirname)
     (dev / "tests").mkdir()
-    for name in ("core.test.cjs", "fixture.html", "browser_test.py", "browser-harness.js", "dom_test.mjs"):
+    for name in ("instalacao_test.py", "core.test.cjs", "fixture.html", "browser_test.py", "browser-harness.js", "dom_test.mjs"):
         shutil.copy2(ROOT / "tests" / name, dev / "tests" / name)
     for name in ("README.md", "package.json", "package-lock.json", "build_package.py"):
         shutil.copy2(ROOT / name, dev / name)
     (dev / "build").mkdir()
     for name in ("dom-test-results.json", "core-test-results.txt"):
         shutil.copy2(BUILD / name, dev / "build" / name)
-    report = """VIVVER — CONTADOR DE AGENDAS | VERSÃO 1.0.0
+    report = """VIVVER — CONTADOR DE AGENDAS | VERSÃO {version}
 
-REGRA FINAL
+CÁLCULO
 Total geral = disponíveis + utilizadas.
 Bloqueadas (preto) e feriados (vermelho) ficam separados e fora do total.
 
@@ -80,7 +100,8 @@ VALIDAÇÃO EXECUTADA
 - 15 testes do núcleo de cálculo: aprovados.
 - {passed} testes de integração de lógica em Happy DOM: aprovados.
 - {failed} falhas e nenhum erro JavaScript não tratado nesses testes.
-- Manifesto versão 3, referências de arquivos e domínio restrito: conferidos.
+- Manifesto versão 3, referências de arquivos e domínio restrito conferidos.
+- A permissão storage guarda somente a posição da faixa.
 - O exemplo fornecido resulta em 163 + 125 = 288; feriados = 3.
 - Os cenários incluem trocas de mês/agenda, repintura com os mesmos valores,
   zero durante carregamento, bloqueios com popover, cores e números inválidos,
@@ -104,7 +125,7 @@ manifest.json. Não carregue o ZIP ou a pasta desenvolvimento.
 
 Reproduzir testes: veja desenvolvimento/README.md.
 Os arquivos de resultados completos ficam em desenvolvimento/build.
-""".format(passed=dom["passed"], failed=dom["failed"], skipped=dom["skipped"])
+""".format(version=VERSION, passed=dom["passed"], failed=dom["failed"], skipped=dom["skipped"])
     (DIST / "RELATORIO-TESTES.txt").write_text(report, encoding="utf-8")
     with zipfile.ZipFile(ARCHIVE, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for file in sorted(DIST.rglob("*")):
@@ -120,6 +141,7 @@ Os arquivos de resultados completos ficam em desenvolvimento/build.
     digest = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
     print(json.dumps({
         "file": str(ARCHIVE), "size_bytes": ARCHIVE.stat().st_size, "files": len(names), "sha256": digest,
+        "assistant": str(assistant),
         "extension": {"file": str(extension), "size_bytes": extension.stat().st_size,
                       "sha256": hashlib.sha256(extension.read_bytes()).hexdigest()}
     }, ensure_ascii=False))

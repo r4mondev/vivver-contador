@@ -42,6 +42,7 @@ def main() -> int:
         def reset():
             console_errors.clear()
             page.goto("https://www.contagem-mg.vivver.com/desktop", wait_until="domcontentloaded")
+            page.add_style_tag(content=(ROOT / "src/legenda.css").read_text(encoding="utf-8"))
             for script in SCRIPTS:
                 page.add_script_tag(content=script.read_text(encoding="utf-8"))
             expect(page.locator("#agenda-a vivver-contador")).to_have_count(1, timeout=7000)
@@ -163,10 +164,139 @@ def main() -> int:
             page.set_viewport_size({"width":1320,"height":940})
         run("Painel cabe no calendário estreito", narrow)
 
+        def slim_legend():
+            expect(page.locator("#agenda-a .calendar-legend")).to_be_hidden()
+            expect(host()).to_have_attribute("data-placement","legend")
+            values()
+            assert host().bounding_box()["height"] <= 52
+        run("Resumo compacto no lugar da legenda simples", slim_legend)
+
+        def toggle():
+            move = host().locator("[data-move]")
+            for _ in range(3):
+                move.click()
+                expect(host()).to_have_attribute("data-placement","top")
+                expect(page.locator("#agenda-a .calendar-legend")).to_be_visible()
+                assert host().bounding_box()["y"] < page.locator(".calendar-header").bounding_box()["y"]
+                values()
+                move.click()
+                slim_legend()
+                expect(host()).to_have_count(1)
+            host().get_by_role("button", name="Recontar").click()
+            expect(host()).to_have_attribute("data-state","loading",timeout=500)
+            values()
+        run("Seta alterna as duas posições e permite recontar sem perder o total", toggle)
+
+        def shared():
+            page.evaluate("fixture.second(false)")
+            ready("agenda-b")
+            host().locator("[data-move]").click()
+            expect(host("agenda-b")).to_have_attribute("data-placement","top")
+            values()
+            values({"total":"12"},"agenda-b")
+            page.evaluate("fixture.replaceCalendar()")
+            values({"total":"10"})
+            expect(host()).to_have_attribute("data-placement","top")
+            host("agenda-b").locator("[data-move]").click()
+            expect(host()).to_have_attribute("data-placement","legend")
+            expect(page.locator("vivver-contador")).to_have_count(2)
+        run("Posição compartilhada sem misturar agendas ou perder o lugar na substituição", shared)
+
+        def protected():
+            page.evaluate("""() => {
+               const action = document.createElement('button');
+               action.textContent='Filtrar';
+               action.onclick=()=>action.dataset.clicked='1';
+               document.querySelector('.calendar-legend').append(action);
+            }""")
+            action = page.get_by_role("button", name="Filtrar")
+            expect(action).to_be_visible()
+            action.click()
+            expect(action).to_have_attribute("data-clicked","1")
+            values()
+            page.evaluate("document.querySelector('.calendar-legend button').remove()")
+            slim_legend()
+            page.evaluate("document.querySelector('.calendar-legend').remove()")
+            expect(host()).to_have_attribute("data-placement","calendar")
+            values()
+        run("Mantém filtros nativos e continua funcionando sem legenda", protected)
+
+        def widths():
+            for width in (624,600,580,512,493,492,450,360,351,350,320,300,265,220):
+                page.locator("#agenda-a").evaluate("(el, w)=>el.style.width=w+'px'",width)
+                for pos in ("legend","top"):
+                    expect(host()).to_have_attribute("data-placement",pos)
+                    values()
+                    result = host().locator(".panel").evaluate("""panel => {
+                        const nodes=[...panel.querySelectorAll('.card,.total,button')];
+                        const boxes=nodes.map(el=>el.getBoundingClientRect());
+                        return panel.scrollWidth <= panel.clientWidth+1 &&
+                          nodes.every(el=>el.scrollWidth<=el.clientWidth+1) &&
+                          boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.right<=b.left+0.5 ||
+                          b.right<=a.left+0.5 || a.bottom<=b.top+0.5 || b.bottom<=a.top+0.5));
+                    }""")
+                    if not result:
+                        raise AssertionError(f"Sobreposição na posição {pos}, largura {width}")
+                    host().locator("[data-move]").click()
+            page.locator("#agenda-a").evaluate("el=>el.style.removeProperty('width')")
+        run("Duas posições em 14 larguras, sem cortes ou sobreposição", widths)
+
+        def keyboard():
+            move = host().locator("[data-move]")
+            move.focus()
+            move.press("Enter")
+            expect(move).to_be_focused()
+            expect(move).to_have_accessible_name("Mover para baixo, na legenda")
+            page.locator('#agenda-a [data-calendar-nav="next"]').click()
+            expect(host()).to_have_attribute("data-state","loading",timeout=500)
+            values({"total":"12"})
+            expect(host()).to_have_attribute("data-placement","top")
+            move.press("Space")
+            expect(move).to_have_accessible_name("Mover para o topo")
+            values({"total":"12"})
+        run("Teclado, foco e troca de mês no topo", keyboard)
+
+        def persist():
+            page.evaluate("""() => {
+              window.__vivverContadorV1.stop();
+              const listeners=new Set(); let data={};
+              window.chrome ??= {};
+              window.chrome.storage={local:{
+                async get(){return {...data}},
+                async set(patch){data={...patch};}
+              },onChanged:{addListener:f=>listeners.add(f),removeListener:f=>listeners.delete(f)}};
+              window.simulaAtualizacao=v=>listeners.forEach(fn=>fn({vivverPosicao:{newValue:v}},'local'));
+            }""")
+            expect(page.locator(".calendar-legend")).to_be_visible()
+            def reload_script():
+                page.add_script_tag(content=SCRIPTS[1].read_text(encoding="utf-8"))
+                values()
+            reload_script()
+            host().locator("[data-move]").click()
+            assert page.evaluate("chrome.storage.local.get()")=={"vivverPosicao":"top"}
+            page.evaluate("window.__vivverContadorV1.stop()")
+            reload_script()
+            expect(host()).to_have_attribute("data-placement","top")
+            page.evaluate("simulaAtualizacao('bottom')")
+            slim_legend()
+            page.evaluate("() => {chrome.storage.local.set=async()=>{throw Error('indisponível')}}")
+            host().locator("[data-move]").click()
+            expect(host()).to_have_attribute("data-placement","top")
+            values()
+        run("Memoriza só a posição, aceita mudança de outra aba e tolera falha de armazenamento", persist)
+
+        def cleanup():
+            page.evaluate("window.__vivverContadorV1.stop()")
+            expect(page.locator(".calendar-legend")).to_be_visible()
+            expect(page.locator("vivver-contador,[data-vivver-legenda]")).to_have_count(0)
+        run("Desativação restaura a legenda original", cleanup)
+
         reset()
         page.evaluate("fixture.addBlocked(1)")
         values({**EXPECTED,"blocked":"1"})
         page.screenshot(path=str(ROOT/"build"/"preview-desktop.png"), full_page=True)
+        host().locator("[data-move]").click()
+        page.screenshot(path=str(ROOT/"build"/"preview-top.png"), full_page=True)
         context.close()
         browser.close()
 

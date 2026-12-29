@@ -1,0 +1,5 @@
+/* O bloco nativo volta a aparecer assim que o contador sai da posição inferior.
+   A marca só é aplicada a uma legenda simples, validada pelo script. */
+[data-vivver-legenda="simples"]:has(+ vivver-contador[data-placement="legend"]) {
+  display: none !important;
+}

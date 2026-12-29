@@ -14,9 +14,9 @@
 </head>
 <body>
   <header>
-    <p class="eyebrow">Guia de instalação · Windows <span class="version">Versão 1.0.0</span></p>
+    <p class="eyebrow">Guia de instalação · Windows <span class="version">Versão 1.1.0</span></p>
     <h1>Vivver · Contador de agendas</h1>
-    <p class="lede">Abra a agenda e veja a soma das quantidades perto da legenda. Este guia mostra como instalar a extensão no Chrome e conferir o primeiro resultado. A instalação usa a pasta extraída do ZIP.</p>
+    <p class="lede">Abra a agenda e veja a soma das quantidades perto da legenda. Este guia mostra como instalar a extensão no Chrome e conferir o primeiro resultado. Você pode usar o assistente ou extrair o ZIP da extensão.</p>
     <nav aria-label="Neste guia">
       <a href="#instalar">Instalar no Chrome</a>
       <a href="#conferir">Conferir a primeira agenda</a>
@@ -33,7 +33,9 @@
 
     <section id="instalar" aria-labelledby="instalar-titulo">
       <h2 id="instalar-titulo">1. Instale no Chrome</h2>
-      <p><a href="https://github.com/r4mondev/vivver-contador/releases/download/v1.0.0/vivver-contador-extensao-1.0.0.zip"><strong>Baixar só a extensão (ZIP, 17 KB)</strong></a>. Este é o arquivo que você precisa para instalar o contador. As etapas do navegador seguem a documentação oficial do Chrome.<a class="source-ref" href="#fonte-chrome" aria-label="Ver fonte oficial do Chrome"> [1]</a></p>
+      <p><a href="https://github.com/r4mondev/vivver-contador/releases/download/v1.1.0/instalar-vivver-contador-1.1.0.html"><strong>Baixar assistente de instalação</strong></a>. Abra o HTML no Chrome ou Edge, clique em <strong>Escolher local e preparar</strong> e autorize a gravação. Use a pasta <strong>Vivver Contador 1.1.0</strong> criada pelo assistente e pule a etapa de extração abaixo.</p>
+      <div class="note"><p><strong>Já usa a versão 1.0.0?</strong> Para atualizar sem duplicar a instalação, guarde uma cópia da pasta e extraia o novo ZIP diretamente na pasta já carregada. Substitua os arquivos da extensão. Clique em <strong>Recarregar</strong> no cartão do Vivver Contador e atualize a aba do Vivver.</p></div>
+      <p><a href="https://github.com/r4mondev/vivver-contador/releases/download/v1.1.0/vivver-contador-extensao-1.1.0.zip"><strong>Baixar só a extensão (ZIP, 19 KB)</strong></a>. Esta opção também funciona sem o assistente. As etapas do navegador seguem a documentação oficial do Chrome.<a class="source-ref" href="#fonte-chrome" aria-label="Ver fonte oficial do Chrome"> [1]</a></p>
       <ol class="steps">
         <li><div><h3>Extraia o arquivo ZIP</h3><p>No Explorador de Arquivos do Windows, clique com o botão direito no ZIP e escolha <strong>Extrair Tudo…</strong>. Guarde a pasta extraída em um lugar permanente, como Documentos.</p></div></li>
         <li><div><h3>Abra a página de extensões</h3><p>No Chrome, digite este endereço na barra de endereços e pressione Enter:</p><code class="address">chrome://extensions</code><p class="small">Digite na barra do navegador, na parte de cima da janela.</p></div></li>
@@ -47,7 +49,7 @@
 
     <section id="conferir" class="print-break" aria-labelledby="conferir-titulo">
       <h2 id="conferir-titulo">2. Confira a primeira agenda</h2>
-      <p>O painel aparece junto à legenda. Se a legenda não puder ser localizada, o resumo fica abaixo do calendário. Ele usa as quantidades do mês exibido e é atualizado quando a agenda ou o mês muda.</p>
+      <p>A faixa começa na legenda. Use a seta para cima ao lado do total para movê-la ao topo e a seta para baixo para voltar. A extensão guarda só essa preferência no perfil local do navegador. Se não encontrar a legenda, a faixa aparece abaixo do calendário. Ele usa as quantidades do mês exibido e é atualizado quando a agenda ou o mês muda.</p>
       <p class="preview-label"><strong>Exemplo de conferência:</strong> a agenda de demonstração usa dados fictícios.</p>
       <div class="counters" aria-label="Exemplo: zero bloqueadas, 163 disponíveis, 125 utilizadas, 3 feriados e total geral 288">
         <div class="counter" style="--accent:#555454"><span>Bloqueadas</span><strong>0</strong></div>
@@ -68,10 +70,10 @@
     <section aria-labelledby="rotina-titulo">
       <h2 id="rotina-titulo">3. No dia a dia</h2>
       <p>Depois da instalação e da primeira conferência, abra a agenda normalmente. A soma é automática: uma etiqueta com “18” acrescenta 18 ao respectivo contador.</p>
-      <p>Se o calendário já terminou de carregar e o painel pedir uma nova conferência, clique em <strong>Recontar</strong>. O botão relê as quantidades que já aparecem na agenda e refaz o resumo.</p>
+      <p>Se o calendário já terminou de carregar e o painel pedir uma nova conferência, clique na seta circular <strong>Recontar</strong>. O botão relê as quantidades que já aparecem na agenda e refaz o resumo.</p>
       <div class="status-list">
         <div class="status"><strong>Dados exibidos no calendário</strong><p>O painel apresenta a soma das etiquetas que conseguiu ler para o período mostrado. Bloqueadas e feriados permanecem separados do total geral.</p></div>
-        <div class="status"><strong>Atualização em andamento</strong><p>Ao mudar a agenda ou o período, aguarde os novos números. Se o calendário terminou de carregar e o painel continuar aguardando a leitura, clique em <strong>Recontar</strong>.</p></div>
+        <div class="status"><strong>Atualização em andamento</strong><p>Ao mudar a agenda ou o período, aguarde os novos números. Se o calendário terminou de carregar e o painel continuar aguardando a leitura, clique na seta circular <strong>Recontar</strong>.</p></div>
         <div class="status"><strong>Dificuldade na leitura</strong><p>Uma cor, quantidade ou estrutura inesperada pode impedir a contagem. Nesse caso, anote a mensagem do painel sem incluir dados pessoais. Use uma contagem conferida enquanto o problema estiver sendo corrigido.</p></div>
       </div>
       <p class="small" style="margin-top:18px">A extensão faz o cálculo no próprio navegador. Ela não solicita credenciais, não mantém histórico de agendas, não envia as quantidades para outro servidor e não altera os registros do Vivver. O sistema continua usando sua conexão e seu acesso habituais.</p>
@@ -85,7 +87,7 @@
           <tr><td>Não encontro “Carregar sem compactação”.</td><td>Confira se o Modo do desenvolvedor está ligado. Se a opção estiver indisponível por política da organização, fale com a TI.</td></tr>
           <tr><td>Erro ao escolher a pasta.</td><td>Abra a pasta extraída no Explorador de Arquivos e localize <code>manifest.json</code>. A pasta que contém esse arquivo é a que deve ser selecionada.</td></tr>
           <tr><td>A extensão foi instalada, mas o painel não apareceu.</td><td>Confira se ela está ligada, abra <code>https://www.contagem-mg.vivver.com/desktop</code>, pressione F5 e abra uma agenda com o calendário visível.</td></tr>
-          <tr><td>O painel continua atualizando ou mostra erro.</td><td>Aguarde o calendário terminar de carregar e clique em <strong>Recontar</strong>. Se persistir, atualize a página. Se a dificuldade persistir, informe a mensagem do painel e use um exemplo fictício.</td></tr>
+          <tr><td>O painel continua atualizando ou mostra erro.</td><td>Aguarde o calendário terminar de carregar e clique na seta circular <strong>Recontar</strong>. Se persistir, atualize a página. Se a dificuldade persistir, informe a mensagem do painel e use um exemplo fictício.</td></tr>
           <tr><td>O resultado é diferente da minha soma.</td><td>Confira se o período e a agenda são os mesmos e se o seu total usa somente verde + laranja. Envie um exemplo com as quantidades conferidas para investigarmos a diferença.</td></tr>
           <tr><td>Quero desativar ou remover.</td><td>Abra <code>chrome://extensions</code>, encontre a extensão e desligue a chave. Para desinstalar, use <strong>Remover</strong>.</td></tr>
         </tbody>
@@ -109,7 +111,7 @@
     </section>
   </main>
   <footer>
-    <p class="no-bottom"><strong>Vivver · Contador de agendas — 1.0.0</strong><br>Ferramenta complementar preparada para o endereço de Contagem. O ZIP da extensão contém apenas os arquivos necessários para instalar o contador.</p>
+    <p class="no-bottom"><strong>Vivver · Contador de agendas — 1.1.0</strong><br>Ferramenta complementar preparada para o endereço de Contagem. O ZIP da extensão contém apenas os arquivos necessários para instalar o contador.</p>
   </footer>
 </body>
 </html>
